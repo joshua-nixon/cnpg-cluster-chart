@@ -1,0 +1,1 @@
+export CNPG_CHART_PATH="/workspaces/cnpg-cluster-chart/charts/cnpg-cluster"

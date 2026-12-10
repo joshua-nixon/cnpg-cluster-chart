@@ -1,0 +1,21 @@
+{{- range $role := .Values.databaseRoles.roles }}
+---
+{{ $resourceName := include "cnpg-cluster.databaseRoleName" (dict "root" $ "name" $role.name) }}
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: {{ $resourceName }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+{{ include "cnpg-cluster.labels" $ | indent 4 }}
+spec:
+  cluster:
+    name: {{ include "cnpg-cluster.fullname" $ }}
+  name: {{ $role.name }}
+  login: {{ default true $role.login }}
+  superuser: {{ default false $role.superuser }}
+  createdb: {{ default false $role.createdb }}
+  databaseRoleReclaimPolicy: {{ default "delete" $role.databaseRoleReclaimPolicy }}
+  passwordSecret:
+    name: {{ default $role.passwordSecretName $resourceName }}
+{{- end }}
