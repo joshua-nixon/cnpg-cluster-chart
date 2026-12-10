@@ -1,0 +1,20 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "extensions": {
+    "recommendations": [
+      "ms-kubernetes-tools.vscode-kubernetes-tools",
+      "Tim-Koehler.helm-intellisense"
+    ]
+  },
+  "settings": {
+    "explorer.compactFolders": false,
+    "editor.indentSize": 2,
+    "editor.tabSize": 2,
+    "editor.formatOnSave": true,
+    "explorer.fileNesting.enabled": true,
+  }
+}
