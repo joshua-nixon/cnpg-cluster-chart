@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 tests_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
-export CNPG_CHART_PATH="${CNPG_CHART_PATH:-$tests_dir/../charts/cnpg-cluster}"
+
+export CNPG_CHART_PATH="${CNPG_CHART_PATH:-$tests_dir/../chart}"
 
 status=0
 for directory in "$tests_dir"/*/; do
