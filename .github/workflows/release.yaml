@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Package chart and validate release version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/chart"
+          helm package ./chart --destination "$RUNNER_TEMP/chart"
+          package="$RUNNER_TEMP/chart/cnpg-cluster-${RELEASE_TAG#v}.tgz"
+
+          if [[ ! -f "$package" ]]; then
+            echo "Release tag $RELEASE_TAG must match the chart version in chart/Chart.yaml (with an optional v prefix)." >&2
+            exit 1
+          fi
+
+          echo "PACKAGE_PATH=$package" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Push OCI chart
+        env:
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: helm push "$PACKAGE_PATH" "oci://ghcr.io/${REPOSITORY_OWNER,,}"
+
+      - name: Attach chart to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" "$PACKAGE_PATH" --clobber
