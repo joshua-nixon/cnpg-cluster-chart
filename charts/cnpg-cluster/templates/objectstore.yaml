@@ -1,0 +1,23 @@
+{{ if .Values.objectStore.enabled }}
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: {{ include "cnpg-cluster.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+{{ include "cnpg-cluster.labels" . | indent 4 }}
+spec:
+  retentionPolicy: {{ .Values.objectStore.retentionPolicy | quote }}
+  configuration:
+    data:
+      compression: {{ .Values.objectStore.compression | quote }}
+    wal:
+      maxParallel: {{ .Values.objectStore.wal.maxParallel }}
+      compression: {{ .Values.objectStore.compression | quote }}
+    destinationPath: {{ required "objectStore.destinationPath is required" .Values.objectStore.destinationPath | quote }}
+{{- if .Values.objectStore.inheritFromAzureAD }}
+    azureCredentials:
+      inheritFromAzureAD: true
+{{- end }}
+
+{{- end }}

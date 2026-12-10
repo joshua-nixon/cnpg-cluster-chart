@@ -1,0 +1,58 @@
+fullnameOverride: "cnpg-test-cluster"
+
+cluster:
+  imageCatalogRef:
+    major: 18
+
+  parameters:
+    huge_pages: "try"
+
+objectStore:
+  enabled: true
+  inheritFromAzureAD: true
+  destinationPath: "https://storageaccount.blob.core.windows.net/backups"
+
+extraLabels:
+  azure.workload.identity/use: "true"
+
+serviceAccountTemplate:
+  enabled: true
+  annotations:
+    azure.workload.identity/client-id: client-id
+    azure.workload.identity/tenant-id: tenant-id
+
+disabledDefaultServices: ["ro"]
+
+storage:
+  size: "10Gi"
+  storageClass: "hcloud-volumes"
+
+resources:
+  limits:
+    memory: 100Mi
+
+podMonitor:
+  enabled: true
+
+imageCatalog:
+  namespaced: true
+  images:
+    - major: 18
+      image: ghcr.io/cloudnative-pg/postgresql:18.6
+
+scheduledBackup:
+  enabled: true
+
+externalSecretStore:
+  enabled: true
+  azurekv:
+    enabled: true
+    vaultUrl: https://keyvault.vault.azure.net/
+
+databaseRoles:
+  roles:
+    - name: "default_role"
+      password: "password"
+
+    - name: "web_user"
+      externalRemoteRefKey: "WEB-USER-PW"

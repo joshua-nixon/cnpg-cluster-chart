@@ -1,0 +1,16 @@
+{{- $kind := include "cnpg-cluster.imageCatalogKind" . | trim -}}
+apiVersion: postgresql.cnpg.io/v1
+kind: {{ $kind }}
+metadata:
+  name: {{ include "cnpg-cluster.imageCatalogName" . }}
+{{- if eq $kind "ImageCatalog" }}
+  namespace: {{ .Release.Namespace }}
+{{- end }}
+  labels:
+{{ include "cnpg-cluster.labels" . | indent 4 }}
+spec:
+  images:
+{{- range $image :=.Values.imageCatalog.images }}
+    - major: {{ $image.major }}
+      image: {{ $image.image }}
+{{- end }}

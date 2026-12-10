@@ -1,0 +1,101 @@
+nameOverride: ""
+
+fullnameOverride: ""
+
+cluster:
+  instances: 1
+  databaseName: app
+
+  # pg_stat_statements.max: '1000'
+  # huge_pages: 'try'
+  # log_timezone: 'Etc/UTC'
+  # log_min_duration_statement: '200'
+  # datestyle: 'iso, dmy'
+  # timezone: 'Etc/UTC'
+  # effective_io_concurrency: '200'
+  # random_page_cost: '1.1'
+  parameters: {}
+
+antiAffinity:
+  enabled: true
+  topologyKey: "kubernetes.io/hostname"
+
+extraLabels: {}
+
+disabledDefaultServices: []
+
+databaseRoles:
+  roles: []
+
+imageCatalog:
+  # images:
+  #   - major: 18
+  #     image: ghcr.io/cloudnative-pg/postgresql:18.6
+  images: []
+  name: ""
+  namespaced: true
+
+storage:
+  size: ""
+  storageClass: ""
+
+podMonitor:
+  enabled: false
+
+# Options - switchover / restart
+primaryUpdateMethod: "restart"
+
+resources:
+  limits: {}
+  requests: {}
+
+# 10/12/2026
+# This does not seem to be working in CNPG?
+# It still creates and uses an SA named after the cluster
+# https://github.com/cloudnative-pg/cloudnative-pg/pull/8921
+serviceAccountTemplate:
+  enabled: false
+  name: ""
+  labels: {}
+  annotations: {}
+
+podSecurityContext:
+  # 10/12/2026
+  # Wasted many hours on figuring this issue out, App Armor was silently
+  # blocking initialising a new db and recovering an existing db
+  # Is there a better way to handle this?
+  appArmorProfile:
+    type: Unconfined
+  fsGroup: 26
+  runAsGroup: 26
+  runAsNonRoot: true
+  runAsUser: 26
+  seccompProfile:
+    type: RuntimeDefault
+
+bootstrap:
+  recovery:
+    enabled: false
+  initdb:
+    enabled: true
+
+objectStore:
+  enabled: false
+  inheritFromAzureAD: false
+  retentionPolicy: "7d"
+  compression: null
+  wal:
+    maxParallel: 1
+
+scheduledBackup:
+  enabled: false
+  immediate: false
+  schedule: "0 0 0 */1 * *"
+  # Options - none / self / cluster
+  backupOwnerReference: cluster
+
+externalSecretStore:
+  enabled: false
+  azurekv:
+    enabled: false
+    vaultUrl: ""

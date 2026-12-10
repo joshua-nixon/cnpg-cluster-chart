@@ -1,0 +1,15 @@
+{{- if .Values.podMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ include "cnpg-cluster.fullname" . }}
+  labels:
+{{ include "cnpg-cluster.labels" . | indent 4 }}
+spec:
+  selector:
+    matchLabels:
+{{ include "cnpg-cluster.clusterPodSelectorLabels" . | indent 6 }}
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace }}
+{{- end }}
