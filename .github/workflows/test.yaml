@@ -3,7 +3,7 @@ name: Test
 on:
   pull_request:
     branches:
-      - master
+      - main
 
 permissions:
   contents: read
@@ -13,6 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - name: Package chart
+        run: |
+          mkdir -p "$RUNNER_TEMP/chart"
+          helm package ./chart --destination "$RUNNER_TEMP/chart"
 
       - name: Run tests
         run: bash tests/run_all.sh

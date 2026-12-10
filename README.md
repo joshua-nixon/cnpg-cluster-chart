@@ -52,10 +52,11 @@ storage:
   storageClass: standard
 ```
 
-Install the chart from this repository:
+Install a published chart from GitHub Container Registry:
 
 ```sh
-helm upgrade --install app ./charts/cnpg-cluster \
+helm upgrade --install app oci://ghcr.io/joshua-nixon/cnpg-cluster \
+  --version 0.1.0 \
   --namespace databases \
   --create-namespace \
   --values values.yaml
@@ -64,15 +65,28 @@ helm upgrade --install app ./charts/cnpg-cluster \
 The chart creates a CNPG `Cluster` and an `ImageCatalog` by default, both named
 with the generated chart fullname (for this example, `app-cnpg-cluster`). The
 example uses the chart's default `initdb` bootstrap method. Review
-[the chart's default values](charts/cnpg-cluster/values.yaml) for additional
+[the chart's default values](chart/values.yaml) for additional
 settings before using it in production.
+
+For a private package, authenticate with `helm registry login ghcr.io` before
+installing. The package visibility may need to be changed in GitHub Packages
+before it can be installed without authentication.
+
+## Publishing a release
+
+Set `version` in [Chart.yaml](chart/Chart.yaml) to the desired chart version
+and create a GitHub release with a matching tag, such as `v0.1.0` or `0.1.0`.
+When the release is published, the release workflow packages the chart, pushes
+it to `oci://ghcr.io/<repository-owner>/cnpg-cluster`, and attaches the `.tgz`
+archive to the release. The repository owner in the OCI path is lowercase. The
+workflow uses `GITHUB_TOKEN` with package and release write permissions.
 
 ## Validate and test
 
 Render the chart locally to inspect the generated Kubernetes manifests:
 
 ```sh
-helm template app ./charts/cnpg-cluster \
+helm template app ./chart \
   --namespace databases \
   --values values.yaml
 ```
@@ -81,7 +95,7 @@ Run all tests from the repository root. The test runner executes `test.sh` in
 each immediate subdirectory of `tests`; the tests require Helm and `yq`:
 
 ```sh
-bash tests/run_all.sh
+CNPG_CHART_PATH="$PWD/chart" bash tests/run_all.sh
 ```
 
 ## Upgrade and uninstall
@@ -89,7 +103,8 @@ bash tests/run_all.sh
 Apply updated chart values with the same Helm release:
 
 ```sh
-helm upgrade app ./charts/cnpg-cluster \
+helm upgrade app oci://ghcr.io/joshua-nixon/cnpg-cluster \
+  --version 0.1.0 \
   --namespace databases \
   --values values.yaml
 ```
