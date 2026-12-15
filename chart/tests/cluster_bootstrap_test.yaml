@@ -9,6 +9,8 @@ set:
   storage:
     size: 10Gi
     storageClass: hcloud-volumes
+  imageCatalog:
+    enabled: true
 release:
   namespace: cnpg-test
 tests:

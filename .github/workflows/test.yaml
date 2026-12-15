@@ -17,6 +17,9 @@ jobs:
       - name: Install Helm unittest plugin
         run: helm plugin install https://github.com/helm-unittest/helm-unittest.git --verify=false
 
+      - name: Set up kubeconform
+        uses: bmuschko/setup-kubeconform@v1
+
       - name: Package chart
         run: |
           mkdir -p "$RUNNER_TEMP/chart"

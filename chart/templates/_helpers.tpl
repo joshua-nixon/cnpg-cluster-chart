@@ -72,7 +72,7 @@ ClusterImageCatalog
 Database role resource name
 */}}
 {{- define "cnpg-cluster.databaseRoleName" -}}
-{{- printf "%s-%s" (include "cnpg-cluster.name" .root) (replace "_" "-" .name) | trim -}}
+{{- printf "%s-%s" (include "cnpg-cluster.fullname" .root) (replace "_" "-" .name) | trunc 63 | trimSuffix "-" -}}
 {{- end }}
 
 {{/*

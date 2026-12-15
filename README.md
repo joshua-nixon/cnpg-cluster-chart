@@ -17,7 +17,7 @@ optional backup and secret-management resources.
 ## Prerequisites
 
 - Kubernetes cluster
-- Helm 3
+- Helm 4
 - [CloudNativePG operator](https://cloudnative-pg.io/documentation/current/installation_upgrade/)
   installed in the cluster
 - A Kubernetes storage class for PostgreSQL data
@@ -32,25 +32,23 @@ Before enabling optional resources, install their corresponding integrations:
 
 ## Quick start
 
-Create a `values.yaml` file. The chart requires a storage class and size, plus a
-PostgreSQL major version with a matching image catalog entry. For example:
+Create a `values.yaml` file. The chart requires a storage class and size, plus
+a PostgreSQL image. By default, provide a direct image name:
 
 ```yaml
 cluster:
   instances: 3
   databaseName: app
-  imageCatalogRef:
-    major: 18
-
-imageCatalog:
-  images:
-    - major: 18
-      image: ghcr.io/cloudnative-pg/postgresql:18.6
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6
 
 storage:
   size: 10Gi
   storageClass: standard
 ```
+
+To use an ImageCatalog instead, set `imageCatalog.enabled: true`, configure
+`cluster.imageCatalogRef.major`, and add the matching image to
+`imageCatalog.images`.
 
 Install a published chart from GitHub Container Registry:
 
@@ -62,37 +60,11 @@ helm upgrade --install app oci://ghcr.io/joshua-nixon/cnpg-cluster \
   --values values.yaml
 ```
 
-The chart creates a CNPG `Cluster` and an `ImageCatalog` by default, both named
-with the generated chart fullname (for this example, `app-cnpg-cluster`). The
-example uses the chart's default `initdb` bootstrap method. Review
-[the chart's default values](chart/values.yaml) for additional
-settings before using it in production.
-
-For a private package, authenticate with `helm registry login ghcr.io` before
-installing. The package visibility may need to be changed in GitHub Packages
-before it can be installed without authentication.
-
-## Publishing a release
-
-Set `version` in [Chart.yaml](chart/Chart.yaml) to the desired chart version
-and create a GitHub release with a matching tag, such as `v0.1.0` or `0.1.0`.
-When the release is published, the release workflow packages the chart, pushes
-it to `oci://ghcr.io/<repository-owner>/cnpg-cluster`, and attaches the `.tgz`
-archive to the release. The repository owner in the OCI path is lowercase. The
-workflow uses `GITHUB_TOKEN` with package and release write permissions.
-
 ## Validate and test
 
-Render the chart locally to inspect the generated Kubernetes manifests:
-
-```sh
-helm template app ./chart \
-  --namespace databases \
-  --values values.yaml
-```
-
 Run all tests from the repository root. The test runner runs the Helm unittest
-suites in `chart/tests`; Helm and the Helm unittest plugin are required:
+suites in `chart/tests` and validates rendered manifests with kubeconform. Helm,
+the Helm unittest plugin, and kubeconform are required:
 
 ```sh
 bash run_tests.sh

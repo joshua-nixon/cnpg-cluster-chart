@@ -1,6 +1,9 @@
 suite: image catalog
 templates:
   - templates/imagecatalog.yaml
+set:
+  imageCatalog:
+    enabled: true
 release:
   namespace: cnpg-test
 tests:
@@ -58,3 +61,10 @@ tests:
       - equal:
           path: spec.images[0].image
           value: ghcr.io/cloudnative-pg/postgresql:18.6
+  - it: does not render a catalog when disabled
+    set:
+      imageCatalog:
+        enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

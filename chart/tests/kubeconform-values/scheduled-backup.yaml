@@ -1,0 +1,12 @@
+cluster:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6
+
+scheduledBackup:
+  enabled: true
+  immediate: true
+  schedule: "0 30 1 * * *"
+  backupOwnerReference: self
+
+storage:
+  size: 10Gi
+  storageClass: hcloud-volumes

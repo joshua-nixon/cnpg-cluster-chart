@@ -1,6 +1,8 @@
 suite: database role
 templates:
   - templates/databaserole/databaseRole.yaml
+set:
+  fullnameOverride: cnpg-test-cluster
 release:
   namespace: cnpg-test
 tests:
@@ -16,13 +18,13 @@ tests:
           of: DatabaseRole
       - equal:
           path: metadata.name
-          value: cnpg-cluster-app-user
+          value: cnpg-test-cluster-app-user
       - equal:
           path: metadata.namespace
           value: cnpg-test
       - equal:
           path: spec.cluster.name
-          value: RELEASE-NAME-cnpg-cluster
+          value: cnpg-test-cluster
       - equal:
           path: spec.name
           value: app_user
@@ -50,6 +52,9 @@ tests:
     asserts:
       - isKind:
           of: DatabaseRole
+      - equal:
+          path: metadata.name
+          value: cnpg-test-cluster-admin-user
       - equal:
           path: spec.superuser
           value: true

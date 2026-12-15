@@ -1,0 +1,15 @@
+cluster:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6
+
+objectStore:
+  enabled: true
+  inheritFromAzureAD: true
+  destinationPath: https://storageaccount.blob.core.windows.net/backups
+  retentionPolicy: 14d
+  compression: gzip
+  wal:
+    maxParallel: 4
+
+storage:
+  size: 10Gi
+  storageClass: hcloud-volumes
