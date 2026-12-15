@@ -91,11 +91,17 @@ helm template app ./chart \
   --values values.yaml
 ```
 
-Run all tests from the repository root. The test runner executes `test.sh` in
-each immediate subdirectory of `tests`; the tests require Helm and `yq`:
+Run all tests from the repository root. The test runner runs the Helm unittest
+suites in `chart/tests`; Helm and the Helm unittest plugin are required:
 
 ```sh
-CNPG_CHART_PATH="$PWD/chart" bash tests/run_all.sh
+bash run_tests.sh
+```
+
+Install the plugin if it is not already available:
+
+```sh
+helm plugin install https://github.com/helm-unittest/helm-unittest.git --verify=false
 ```
 
 ## Upgrade and uninstall

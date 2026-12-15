@@ -1,0 +1,76 @@
+suite: cluster spec
+templates:
+  - templates/cluster.yaml
+set:
+  fullnameOverride: cnpg-test-cluster
+  cluster:
+    imageCatalogRef:
+      major: 18
+    parameters:
+      huge_pages: "try"
+  objectStore:
+    enabled: true
+    inheritFromAzureAD: true
+    destinationPath: https://storageaccount.blob.core.windows.net/backups
+  serviceAccountTemplate:
+    enabled: true
+    annotations:
+      azure.workload.identity/client-id: client-id
+      azure.workload.identity/tenant-id: tenant-id
+  disabledDefaultServices:
+    - ro
+  storage:
+    size: 10Gi
+    storageClass: hcloud-volumes
+  resources:
+    limits:
+      memory: 100Mi
+  imageCatalog:
+    namespaced: true
+release:
+  namespace: cnpg-test
+tests:
+  - it: renders the expected cluster configuration
+    asserts:
+      - equal:
+          path: spec.imageCatalogRef.major
+          value: 18
+      - equal:
+          path: spec.imageCatalogRef.kind
+          value: ImageCatalog
+      - equal:
+          path: spec.imageCatalogRef.name
+          value: cnpg-test-cluster
+      - equal:
+          path: spec.podSecurityContext.appArmorProfile.type
+          value: Unconfined
+      - equal:
+          path: spec.bootstrap.initdb.database
+          value: app
+      - equal:
+          path: spec.affinity.enablePodAntiAffinity
+          value: true
+      - equal:
+          path: spec.managed.services.disabledDefaultServices[0]
+          value: ro
+      - equal:
+          path: spec.storage.storageClass
+          value: hcloud-volumes
+      - equal:
+          path: spec.resources.limits.memory
+          value: 100Mi
+      - equal:
+          path: spec.postgresql.parameters.huge_pages
+          value: try
+      - equal:
+          path: metadata.namespace
+          value: cnpg-test
+      - equal:
+          path: spec.plugins[0].name
+          value: barman-cloud.cloudnative-pg.io
+      - equal:
+          path: spec.plugins[0].parameters.barmanObjectName
+          value: cnpg-test-cluster
+      - equal:
+          path: 'spec.serviceAccountTemplate.metadata.annotations["azure.workload.identity/client-id"]'
+          value: client-id

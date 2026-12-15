@@ -19,4 +19,6 @@ RUN KUBECTL_VER=$(curl -fsSL https://dl.k8s.io/release/stable.txt) \
 
 RUN curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 
+RUN helm plugin install https://github.com/helm-unittest/helm-unittest.git --verify=false
+
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*

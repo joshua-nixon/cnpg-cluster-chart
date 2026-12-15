@@ -1,0 +1,66 @@
+suite: object store
+templates:
+  - templates/objectstore.yaml
+release:
+  namespace: cnpg-test
+tests:
+  - it: configures an Azure-backed object store with WAL settings
+    set:
+      fullnameOverride: cnpg-test-cluster
+      objectStore:
+        enabled: true
+        inheritFromAzureAD: true
+        destinationPath: https://storageaccount.blob.core.windows.net/backups
+        retentionPolicy: 14d
+        compression: gzip
+        wal:
+          maxParallel: 4
+    asserts:
+      - isKind:
+          of: ObjectStore
+      - equal:
+          path: metadata.name
+          value: cnpg-test-cluster
+      - equal:
+          path: metadata.namespace
+          value: cnpg-test
+      - equal:
+          path: spec.retentionPolicy
+          value: 14d
+      - equal:
+          path: spec.configuration.destinationPath
+          value: https://storageaccount.blob.core.windows.net/backups
+      - equal:
+          path: spec.configuration.data.compression
+          value: gzip
+      - equal:
+          path: spec.configuration.wal.maxParallel
+          value: 4
+      - equal:
+          path: spec.configuration.wal.compression
+          value: gzip
+      - equal:
+          path: spec.configuration.azureCredentials.inheritFromAzureAD
+          value: true
+  - it: omits Azure credentials when identity inheritance is disabled
+    set:
+      fullnameOverride: cnpg-test-cluster
+      objectStore:
+        enabled: true
+        inheritFromAzureAD: false
+        destinationPath: s3://backups/cnpg
+    asserts:
+      - isKind:
+          of: ObjectStore
+      - equal:
+          path: spec.configuration.destinationPath
+          value: s3://backups/cnpg
+      - notExists:
+          path: spec.configuration.azureCredentials
+  - it: does not render an object store when disabled
+    set:
+      objectStore:
+        enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
