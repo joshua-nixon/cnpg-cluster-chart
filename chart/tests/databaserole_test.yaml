@@ -1,0 +1,76 @@
+suite: database role
+templates:
+  - templates/databaserole/databaseRole.yaml
+set:
+  fullnameOverride: cnpg-test-cluster
+release:
+  namespace: cnpg-test
+tests:
+  - it: applies the documented defaults to a role
+    set:
+      databaseRoles:
+        roles:
+          - name: app_user
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: DatabaseRole
+      - equal:
+          path: metadata.name
+          value: cnpg-test-cluster-app-user
+      - equal:
+          path: metadata.namespace
+          value: cnpg-test
+      - equal:
+          path: spec.cluster.name
+          value: cnpg-test-cluster
+      - equal:
+          path: spec.name
+          value: app_user
+      - equal:
+          path: spec.login
+          value: true
+      - equal:
+          path: spec.superuser
+          value: false
+      - equal:
+          path: spec.createdb
+          value: false
+      - equal:
+          path: spec.databaseRoleReclaimPolicy
+          value: delete
+  - it: supports role privileges and a custom password secret
+    set:
+      databaseRoles:
+        roles:
+          - name: admin_user
+            superuser: true
+            createdb: true
+            databaseRoleReclaimPolicy: retain
+            passwordSecretName: admin-password
+    asserts:
+      - isKind:
+          of: DatabaseRole
+      - equal:
+          path: metadata.name
+          value: cnpg-test-cluster-admin-user
+      - equal:
+          path: spec.superuser
+          value: true
+      - equal:
+          path: spec.createdb
+          value: true
+      - equal:
+          path: spec.databaseRoleReclaimPolicy
+          value: retain
+      - equal:
+          path: spec.passwordSecret.name
+          value: admin-password
+  - it: renders no roles for an empty role list
+    set:
+      databaseRoles:
+        roles: []
+    asserts:
+      - hasDocuments:
+          count: 0

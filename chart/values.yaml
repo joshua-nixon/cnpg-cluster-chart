@@ -6,6 +6,11 @@ cluster:
   instances: 1
   databaseName: app
 
+  imageName: ""
+
+  imageCatalogRef:
+    major: null
+
   # pg_stat_statements.max: '1000'
   # huge_pages: 'try'
   # log_timezone: 'Etc/UTC'
@@ -28,6 +33,7 @@ databaseRoles:
   roles: []
 
 imageCatalog:
+  enabled: false
   # images:
   #   - major: 18
   #     image: ghcr.io/cloudnative-pg/postgresql:18.6

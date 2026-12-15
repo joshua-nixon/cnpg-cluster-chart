@@ -1,0 +1,65 @@
+suite: cluster bootstrap
+templates:
+  - templates/cluster.yaml
+set:
+  fullnameOverride: cnpg-test-cluster
+  cluster:
+    imageCatalogRef:
+      major: 18
+  storage:
+    size: 10Gi
+    storageClass: hcloud-volumes
+  imageCatalog:
+    enabled: true
+release:
+  namespace: cnpg-test
+tests:
+  - it: renders recovery without optional cluster settings
+    set:
+      bootstrap:
+        initdb:
+          enabled: false
+        recovery:
+          enabled: true
+      imageCatalog:
+        namespaced: false
+      objectStore:
+        enabled: false
+      serviceAccountTemplate:
+        enabled: false
+    asserts:
+      - equal:
+          path: spec.bootstrap.recovery.source
+          value: recovery-external-cluster
+      - equal:
+          path: spec.bootstrap.recovery.database
+          value: app
+      - notExists:
+          path: spec.bootstrap.initdb
+      - equal:
+          path: spec.imageCatalogRef.kind
+          value: ClusterImageCatalog
+      - notExists:
+          path: spec.plugins
+      - notExists:
+          path: spec.serviceAccountTemplate
+  - it: rejects enabling both bootstrap methods
+    set:
+      bootstrap:
+        initdb:
+          enabled: true
+        recovery:
+          enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: A single exclusive bootstrap method must be enabled
+  - it: rejects disabling both bootstrap methods
+    set:
+      bootstrap:
+        initdb:
+          enabled: false
+        recovery:
+          enabled: false
+    asserts:
+      - failedTemplate:
+          errorMessage: A single exclusive bootstrap method must be enabled

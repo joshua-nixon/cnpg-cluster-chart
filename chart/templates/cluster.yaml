@@ -21,11 +21,15 @@ spec:
     labels:
 {{ toYaml .Values.extraLabels | indent 6 }}
 
+{{- if .Values.imageCatalog.enabled }}
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
     kind: {{ include "cnpg-cluster.imageCatalogKind" . | trim }}
     name: {{ include "cnpg-cluster.imageCatalogName" . }}
     major: {{ required "'.Values.cluster.imageCatalogRef.major' is required" .Values.cluster.imageCatalogRef.major }}
+{{- else }}
+  imageName: {{ required "'cluster.imageName' is required when imageCatalog.enabled is false" .Values.cluster.imageName | quote }}
+{{- end }}
 
   affinity:
     enablePodAntiAffinity: {{ .Values.antiAffinity.enabled }}

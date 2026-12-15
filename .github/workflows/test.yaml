@@ -14,10 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Install Helm unittest plugin
+        run: helm plugin install https://github.com/helm-unittest/helm-unittest.git --verify=false
+
+      - name: Set up kubeconform
+        uses: bmuschko/setup-kubeconform@v1
+
       - name: Package chart
         run: |
           mkdir -p "$RUNNER_TEMP/chart"
           helm package ./chart --destination "$RUNNER_TEMP/chart"
 
       - name: Run tests
-        run: bash tests/run_all.sh
+        run: bash run_tests.sh

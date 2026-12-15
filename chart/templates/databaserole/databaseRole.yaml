@@ -17,5 +17,5 @@ spec:
   createdb: {{ default false $role.createdb }}
   databaseRoleReclaimPolicy: {{ default "delete" $role.databaseRoleReclaimPolicy }}
   passwordSecret:
-    name: {{ default $role.passwordSecretName $resourceName }}
+    name: {{ default $resourceName $role.passwordSecretName }}
 {{- end }}
